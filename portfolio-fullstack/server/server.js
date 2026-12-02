@@ -6,6 +6,9 @@ const mongoose = require("mongoose");
 const nodemailer = require("nodemailer");
 
 const app = express();
+app.get("/", (req, res) => {
+    res.send("Portfolio Backend API is Running Successfully!");
+});
 app.use(cors(), express.json({ limit: "100kb" }));
 
 mongoose
