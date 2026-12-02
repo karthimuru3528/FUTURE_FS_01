@@ -1,21 +1,30 @@
-// npm i express mongoose nodemailer cors dotenv
+
 require("dotenv").config();
+
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
-const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
 
 const app = express();
-app.get("/", (req, res) => {
-    res.send("Portfolio Backend API is Running Successfully!");
-});
-app.use(cors(), express.json({ limit: "100kb" }));
 
+app.use(cors());
+app.use(express.json({ limit: "100kb" }));
+
+// Resend email configuration
+const resend = process.env.RESEND_API_KEY
+  ? new Resend(process.env.RESEND_API_KEY)
+  : null;
+
+// MongoDB connection
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB connected"))
-  .catch((err) => console.error("MongoDB connection error:", err.message));
+  .catch((err) =>
+    console.error("MongoDB connection error:", err.message)
+  );
 
+// Message database model
 const Message = mongoose.model(
   "Message",
   new mongoose.Schema({
@@ -26,37 +35,75 @@ const Message = mongoose.model(
   })
 );
 
-const mailer = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
+// Backend test route
+app.get("/", (req, res) => {
+  res.send("Portfolio Backend API is Running Successfully!");
 });
 
+// Contact form API
 app.post("/api/contact", async (req, res) => {
   const name = (req.body.name || "").trim();
   const email = (req.body.email || "").trim();
   const message = (req.body.message || "").trim();
 
-  if (!name || !/^\S+@\S+\.\S+$/.test(email) || message.length < 10) {
+  // Validate input
+  if (
+    name.length < 2 ||
+    !/^\S+@\S+\.\S+$/.test(email) ||
+    message.length < 10
+  ) {
     return res.status(400).json({ error: "Invalid input" });
   }
 
   try {
+    // Save message in MongoDB
     await Message.create({ name, email, message });
-    await mailer.sendMail({
-      from: process.env.SMTP_USER,
-      to: process.env.NOTIFY_TO,
+
+    // Check Resend configuration
+    if (!resend || !process.env.NOTIFY_TO) {
+      console.error("Resend environment variables are missing");
+
+      return res.status(500).json({
+        error: "Message saved, but email configuration is missing."
+      });
+    }
+
+    // Send notification using Resend
+    const { data, error } = await resend.emails.send({
+      from: "Portfolio Contact <onboarding@resend.dev>",
+      to: [process.env.NOTIFY_TO],
       replyTo: email,
       subject: `Portfolio message from ${name}`,
-      text: `${message}\n\n${name} <${email}>`,
+      text: `${message}\n\nFrom: ${name} <${email}>`,
     });
-    res.json({ ok: true });
-  } catch (e) {
-    console.error("Contact route error:", e);
-    res.status(500).json({ error: "Server error" });
+
+    if (error) {
+      console.error("Resend email error:", error);
+
+      return res.status(502).json({
+        error: "Message saved, but email notification failed."
+      });
+    }
+
+    console.log("Email sent successfully:", data.id);
+
+    return res.json({
+      ok: true,
+      message: "Your message was sent successfully."
+    });
+
+  } catch (err) {
+    console.error("Contact route error:", err);
+
+    return res.status(500).json({
+      error: "Server error"
+    });
   }
 });
 
-app.listen(process.env.PORT || 5000, () => console.log("API running"));
+// Start server
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`API running on port ${PORT}`);
+});
