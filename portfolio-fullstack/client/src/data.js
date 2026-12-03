@@ -1,6 +1,6 @@
 // Edit everything here with your own details.
 export const profile = { name: "Karthikeyan M", role: "Full Stack Developer", email: "karthikeyan.muru3528@gmail.com",
-  about: "Write two or three sentences about your background and what you enjoy building.",
+  about: "I am an Artificial Intelligence and Data Science undergraduate at Sri Venkateswara College of Engineering with hands-on experience in Python, JavaScript, and responsive frontend web development. I enjoy building interactive web applications, real-time algorithm visualizations like my AI maze solver, and clean user interfaces that make everyday workflows simpler. I also like digging into real-world datasets with Python to uncover trends, as I did when analysing unemployment patterns across India.",
   github: "https://github.com/karthimuru3528", linkedin: "https://www.linkedin.com/in/karthikeyan-m-094219404?utm_source=share_via&utm_content=profile&utm_medium=member_android" };
 export const skills = [["React & JavaScript", 85], ["Node.js & Express", 75], ["MongoDB / MySQL", 70], ["HTML & CSS", 90]];
 export const resume = {
