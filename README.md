@@ -70,9 +70,6 @@ Suggested screenshots:
 | About and skills | `screenshots/about.png` |
 | Projects section | `screenshots/projects.png` |
 | Contact section | `screenshots/contact.png` |
-| Mobile view | `screenshots/mobile.png` |
-
-Once you add the images, display them below:
 
 ### Homepage
 ![Portfolio Homepage](screenshots/homepage.png)
@@ -86,8 +83,6 @@ Once you add the images, display them below:
 ### Contact
 ![Contact](screenshots/contact.png)
 
-### Mobile Responsive View
-![Mobile View](screenshots/mobile.png)
 
 ## 📂 Project Structure
 
