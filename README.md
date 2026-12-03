@@ -140,7 +140,7 @@ git clone https://github.com/karthimuru3528/FUTURE_FS_01.git
 ### 2. Navigate to the Project
 
 
-cd FUTURE_FS_01
+cd portfolio-fullstack
 
 
 ### 3. Setup the Frontend
@@ -229,7 +229,7 @@ The project is deployed using Render.
 
 ## Demo Video
 
-[Demo Video]()
+[Demo Video](https://github.com/user-attachments/assets/2ada4b62-327e-4bb1-9fb7-3e77bc7ad2ba)
 
 
 ## 🎯 Project Objectives
